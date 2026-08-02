@@ -11,7 +11,7 @@ export const useAuth = () => {
   // user.value // 로그인한 유저 정보 혹은 null
   const user = useState('user', () => null);
   // user가 있으면 true, 없으면 false
-  const loggedIn = computed(() => !!user.value);
+  const loggedIn = computed(() => user.value !== null);
 
   const fetchUser = async () => {
     try {

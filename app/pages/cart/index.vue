@@ -4,9 +4,11 @@ import { useRouter } from 'vue-router';
 import { useCart } from '@/stores/cart';
 import Confirm from '@/components/Confirm';
 import { useConfirm } from '@/composable/useConfirm';
+import { useAuth } from '~/composable/useAuth';
 
 const cartStore = useCart();
 const router = useRouter();
+const auth = useAuth();
 
 const cart = ref([]);
 
@@ -28,11 +30,13 @@ async function onDeleteClick(id){
 }
 
 const goToCheckout = () => {
-  router.push('/checkout')
+  if(auth.user.value !== null) {
+    router.push('/checkout')
+  } else {
+    alert('ログインしてください。')
+    router.push('/login');
+  }
 }
-
-
-
 
 onMounted(() => {
   const storedCart = localStorage.getItem('cart')
