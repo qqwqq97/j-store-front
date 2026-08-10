@@ -17,13 +17,15 @@ const cardError = ref('')
 
 const cart = ref([]);
 const isModalOpen = ref(false);
-const postal_code = ref('');
-const prefecture = ref('');
-const city = ref('');
-const street = ref('');
-const building = ref('');
-const phone_number = ref('');
-const is_default = ref('');
+const address = ref({
+  postal_code: '',
+  prefecture: '',
+  city: '',
+  street: '',
+  building: '',
+  phone_number: '',
+  is_default: '',
+});
 
 onMounted(async() => {
   const config = useRuntimeConfig()
@@ -46,8 +48,6 @@ onMounted(async() => {
 const formatPrice = (price) => {
   return Number(price).toLocaleString();
 }
-
-const totalPrice = computed(() => cartStore.totalPrice);
 
 const checkout = async() => {
   if(paymentMethod.value !== 'card') {
@@ -79,10 +79,10 @@ const checkout = async() => {
         price: item.price
       })),
       address: {
-        shipping_zip: postal_code.value,
-        shipping_address1: prefecture.value + city.value + street.value,
-        shipping_address2: building.value,
-        shipping_phone: phone_number.value
+        shipping_zip: address.value.postal_code,
+        shipping_address1: address.value.prefecture + address.value.city + address.value.street,
+        shipping_address2: address.value.building,
+        shipping_phone: address.value.phone_number
       }
     }
   })
@@ -90,7 +90,7 @@ const checkout = async() => {
   if(res.status === 'success') {
     alert('支払いが完了しました！');
     cartStore.clearCart();
-    router.push('/order_confirm')
+    await router.push('/order_confirm')
   } else {
     alert('エラー：' + response.message)
   }
@@ -105,14 +105,8 @@ const getAddress = async() => {
     const res = await apiFetch('/api/getAddress', {
       method: "GET"
     });
-    if(res) {
-      postal_code.value = res.postal_code
-      prefecture.value = res.prefecture
-      city.value = res.city
-      street.value = res.street
-      building.value = res.building
-      phone_number.value = res.phone_number
-      is_default.value = res.is_default
+    if(res.status === 'success') {
+      address.value = res.address;
     }
   } catch (error) {
     if(error.message) {
@@ -122,6 +116,11 @@ const getAddress = async() => {
     }
   }
 }
+
+const setAddress = (newAddress) => {
+  address.value = newAddress
+}
+
 onMounted(() => {
   const storedCart = localStorage.getItem('cart');
   if(storedCart) {
@@ -149,16 +148,16 @@ onMounted(() => {
           <AddressModal 
             :isOpen="isModalOpen" 
             @close="isModalOpen = false" 
-            @save="isModalOpen = false" 
+            @save = "setAddress"
           />
 
-          <div v-if="is_default" class="address-info">
-            <p><strong>郵便番号：</strong> {{ postal_code }}</p>
-            <p><strong>都道府県：</strong> {{ prefecture }}</p>
-            <p><strong>市区町村：</strong> {{ city }}</p>
-            <p><strong>町名・番地：</strong> {{ street }}</p>
-            <p><strong>建物名・部屋番号：</strong> {{ building }}</p>
-            <p><strong>電話番号：</strong> {{ phone_number }}</p>
+          <div v-if="address.is_default" class="address-info">
+            <p><strong>郵便番号：</strong> {{ address.postal_code }}</p>
+            <p><strong>都道府県：</strong> {{ address.prefecture }}</p>
+            <p><strong>市区町村：</strong> {{ address.city }}</p>
+            <p><strong>町名・番地：</strong> {{ address.street }}</p>
+            <p><strong>建物名・部屋番号：</strong> {{ address.building }}</p>
+            <p><strong>電話番号：</strong> {{ address.phone_number }}</p>
           </div>
 
           <div v-else class="no-address">
