@@ -13,6 +13,7 @@ const { apiFetch } = useApi();
 const menuItems = ref([]);
 
 const itemsCount = computed(() => cartStore.itemsCount)
+const keyword = ref('');
 
 const getCategory = async() => {
   try {
@@ -30,6 +31,15 @@ const getCategory = async() => {
       alert('서버와 통신 중 오류가 발생했습니다.');
     }
   }
+}
+
+const search = () => {
+  router.push({
+    path: '/products',
+    query: {
+      keyword: keyword.value
+    }
+  })
 }
 
 const onLogout = async () => {
@@ -60,7 +70,13 @@ onMounted(() => {
 
       <!-- 검색창 -->
       <div class="search-container">
-        <input type="text" placeholder="SEARCH" class="search-input">
+        <input 
+          type="text"
+          placeholder="SEARCH" 
+          class="search-input"
+          @keyup.enter="search"
+          v-model="keyword"
+        >
         <button class="search-button">
           <img src="/images/search.png" alt="search" class="search-icon">
         </button>

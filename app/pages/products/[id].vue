@@ -19,7 +19,6 @@ const fetchProductDetail = async() => {
       method: "GET"
     });
     product.value = res.data
-    console.log(product.value)
   } catch (error) {
     if(error.message) {
       alert(error.message)
